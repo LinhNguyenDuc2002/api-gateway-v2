@@ -1,24 +1,23 @@
 server:
-  port: 8080
-
+  port: ${SERVER_PORT:8080}
 spring:
   application:
-    name: api-gateway
-
+    name: ${SERVER_NAME:api-gateway}
+  config:
+    import: optional:file:.env[.properties]
   main:
     web-application-type: reactive
-
   cloud:
     gateway:
-#      discovery:
-#        locator:
-#          enabled: true
-
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
       routes:
         - id: user-service
           uri: lb://user-service
           predicates:
-            - Path=/api/user-service/**
+            - Path=/api/v1/user-service/**
           metadata:
             cors:
               allowedOrigins: http://localhost:3000
@@ -39,9 +38,9 @@ eureka:
     register-with-eureka: true # Allow register with eureka
     fetch-registry: true # Allow get others from eureka
     service-url:
-      defaultZone: http://localhost:8761/eureka/ # where services will be registered and found
+      defaultZone: ${EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE} # where services will be registered and found
     instance:
-      hostname: localhost # hostname
+      hostname: ${EUREKA_CLIENT_INSTANCE_HOSTNAME:localhost} # hostname
 
 management:
   endpoints:
